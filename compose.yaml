@@ -1,0 +1,53 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rig}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rig}
+      POSTGRES_DB: ${POSTGRES_DB:-rig}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rig} -d ${POSTGRES_DB:-rig}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      MODEL_NAME: ${MODEL_NAME:-openai/gpt-4o-mini}
+      PORT: 3000
+      RUST_LOG: ${RUST_LOG:-info}
+      REQUEST_TIMEOUT_SECS: ${REQUEST_TIMEOUT_SECS:-30}
+      DATABASE_URL: postgres://${POSTGRES_USER:-rig}:${POSTGRES_PASSWORD:-rig}@db:5432/${POSTGRES_DB:-rig}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-openai/text-embedding-3-small}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1536}
+      RAG_TOP_K: ${RAG_TOP_K:-4}
+      RAG_MIN_SIMILARITY: ${RAG_MIN_SIMILARITY:-0.3}
+      RAG_CHUNK_SIZE: ${RAG_CHUNK_SIZE:-1000}
+      RAG_CHUNK_OVERLAP: ${RAG_CHUNK_OVERLAP:-150}
+      DOCUMENTS_DIR: /app/data/documents
+    volumes:
+      - documents_data:/app/data/documents
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:
+  documents_data:

@@ -1,0 +1,10 @@
+target
+.git
+.env
+Dockerfile
+compose.yaml
+README.md
+docs
+.volumes
+volumes
+data

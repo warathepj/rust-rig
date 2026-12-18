@@ -1,0 +1,28 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Rust build artifacts
+target/
+
+# Editor and OS files
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Local container volumes and uploaded documents
+/data/
+.volumes/
+volumes/
+
+# Logs and test/coverage output
+*.log
+/coverage/
+lcov.info
+*.profraw
